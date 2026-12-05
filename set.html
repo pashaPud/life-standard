@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Мой набор — Life Standard</title>
+  <meta name="description" content="Ваш рацион Life Standard по дням: блюда, КБЖУ, аллергены и условия хранения.">
+  <meta name="theme-color" content="#3B4422">
+  <link rel="icon" href="assets/logo/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="app-body">
+  <main class="app">
+    <div class="app-brand">
+      <a href="index.html" aria-label="Life Standard — на главную"><img class="logo-img" src="assets/logo/ls-logo-alpha.png" alt="Life Standard"></a>
+    </div>
+
+    <div class="set">
+      <div class="set-head">
+        <div>
+          <h1 id="dayTitle">…</h1>
+          <p id="setMeta"></p>
+        </div>
+        <a class="icon-btn" href="#help" aria-label="Поддержка" id="helpBtn"></a>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Дни набора" id="tabs"></div>
+
+      <section class="card total" aria-label="Итого за день">
+        <div class="total-row">
+          <div>
+            <div class="total-label">За день</div>
+            <div class="total-kcal num"><span id="kcal"></span> <small>ккал</small></div>
+          </div>
+          <div class="macros">
+            <div class="macro"><b class="num" id="p"></b><span>белки, г</span></div>
+            <div class="macro"><b class="num" id="f"></b><span>жиры, г</span></div>
+            <div class="macro"><b class="num" id="c"></b><span>углев., г</span></div>
+          </div>
+        </div>
+        <div class="allergen-note" id="dayAllergens"></div>
+      </section>
+
+      <div class="meals" id="meals"></div>
+
+      <div class="help" id="help">
+        <p>КБЖУ и состав указаны на одну порцию. Нажмите на блюдо, чтобы увидеть полный состав, аллергены и условия хранения.</p>
+        <p>Доставка с 18:00 до 21:00 · срок хранения 48 часов.</p>
+        <p>Поддержка: <a href="tel:+70000000000">[ТЕЛЕФОН ПОДДЕРЖКИ]</a></p>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/icons.js"></script>
+  <script src="js/menu-data.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/motion.js"></script>
+<script src="js/set.js"></script>
+</body>
+</html>

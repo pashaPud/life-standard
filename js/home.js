@@ -1,0 +1,125 @@
+(function () {
+  var LS = window.LS, esc = LS.esc;
+  var $ = function (id) { return document.getElementById(id); };
+
+  // иконки по data-ico
+  document.querySelectorAll('[data-ico]').forEach(function (el) {
+    el.outerHTML = el.classList.contains('ring')
+      ? '<div class="ring">' + ico(el.dataset.ico) + '</div>'
+      : ico(el.dataset.ico, 'icon', el.closest('.plan') ? 2 : 1.5);
+  });
+
+  // ===== Программы: цены и средние БЖУ =====
+  document.querySelectorAll('[data-price]').forEach(function (el) { el.textContent = LS.rub(LS.PRICING.perDay[el.dataset.price]); });
+  document.querySelectorAll('[data-macros]').forEach(function (el) {
+    var m = LS.avgMacros(el.dataset.macros);
+    el.textContent = 'Б ' + m.p + ' · Ж ' + m.f + ' · У ' + m.c + ' г в день';
+  });
+  $('flexOff').textContent = '−' + LS.pct(LS.PRICING.flexOff);
+  var longest = LS.PRICING.durations[LS.PRICING.durations.length - 1];
+  $('longOff').textContent = '−' + LS.pct(LS.PRICING.discount[longest] || 0);
+
+  // общий сегмент-переключатель
+  function seg(box, items, value, onPick) {
+    box.innerHTML = items.map(function (it) {
+      return '<button type="button" data-v="' + it.v + '" aria-pressed="' + (String(it.v) === String(value)) + '">' + it.html + '</button>';
+    }).join('');
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      box.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+      onPick(b.dataset.v);
+    });
+    return function (v) { box.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.v === String(v)); }); };
+  }
+  var lineItems = LS.LINE_KEYS.map(function (l) { return { v: l, html: LS.LINES[l].name + ' <span class="num">' + l + '</span>' }; });
+  var skipOptions = '<option value="-1">все 5 приёмов</option>' + LS.MEALS.map(function (m, i) { return '<option value="' + i + '">без: ' + m.name.toLowerCase() + '</option>'; }).join('');
+
+  // ===== Меню =====
+  var mstate = { line: '1800', day: 0, skip: -1 };
+
+  function photoHtml(x, mealName) {
+    var src = LS.photo(x);
+    return src
+      ? '<div class="photo"><picture><source srcset="' + src + '.webp" type="image/webp"><img src="' + src + '.jpg" alt="' + esc(x.n) + '" loading="lazy"></picture></div>'
+      : '<div class="photo photo--empty"><img src="assets/logo/ls-mark-alpha.png" alt=""><span>' + mealName + '</span></div>';
+  }
+
+  $('menuDays').innerHTML = LS.MENU.map(function (d, i) {
+    return '<button type="button" role="tab" class="day-chip" data-d="' + i + '" aria-selected="' + (i === 0) + '"><small>день</small><b class="num">' + (i + 1) + '</b></button>';
+  }).join('');
+  $('menuDays').addEventListener('click', function (e) {
+    var b = e.target.closest('.day-chip'); if (!b) return;
+    mstate.day = +b.dataset.d;
+    $('menuDays').querySelectorAll('.day-chip').forEach(function (x) { x.setAttribute('aria-selected', x === b); });
+    renderMenu(true);
+  });
+  seg($('menuLine'), lineItems, mstate.line, function (v) { mstate.line = v; renderMenu(); });
+  $('menuSkip').innerHTML = skipOptions;
+  $('menuSkip').addEventListener('change', function () { mstate.skip = +this.value; renderMenu(); });
+
+  function renderMenu(anim) {
+    var l = mstate.line, d = mstate.day, skip = mstate.skip;
+    var t = LS.dayTotal(l, d, skip);
+    $('menuTotal').innerHTML =
+      '<div><small>День ' + (d + 1) + ' · ' + LS.LINES[l].name + (skip >= 0 ? ' · Life Flex' : '') + '</small><b class="num">' + LS.fmt(t.k) + ' ккал</b></div>' +
+      '<div class="macros num"><span><b>' + t.p + '</b> белки, г</span><span><b>' + t.f + '</b> жиры, г</span><span><b>' + t.c + '</b> углеводы, г</span></div>';
+    var grid = $('menuGrid');
+    grid.classList.toggle('anim', !!anim);
+    grid.innerHTML = LS.MENU[d][l].map(function (x, i) {
+      var off = i === skip, mealName = LS.MEALS[i].name;
+      var al = x.a.length ? '<div class="al">' + ico('excl', '', 2.4) + esc(x.a.map(LS.cap).join(', ')) + '</div>' : '';
+      return '<a class="dish-card' + (off ? ' is-off' : '') + '" style="--i:' + i + '" data-vt href="dish.html#line=' + l + '&day=' + (d + 1) + '&meal=' + i + '">' +
+        photoHtml(x, mealName) +
+        '<div class="body"><span class="meal-of">' + mealName + (off ? ' · исключено' : '') + '</span><h3>' + esc(x.n) + '</h3>' +
+        '<div class="kb num"><span><b>' + x.k + '</b> ккал</span><span>Б ' + x.p + '</span><span>Ж ' + x.f + '</span><span>У ' + x.c + '</span></div>' + al + '</div></a>';
+    }).join('');
+  }
+  renderMenu();
+
+  // ===== Калькулятор подписки =====
+  var cstate = { line: '1800', days: LS.PRICING.durations[0], skip: -1 };
+  var setCalcLine = seg($('calcLine'), lineItems, cstate.line, function (v) { cstate.line = v; renderCalc(); });
+  seg($('calcDays'), LS.PRICING.durations.map(function (n) {
+    var d = LS.PRICING.discount[n];
+    return { v: n, html: n + ' дн.' + (d ? ' <span class="off">−' + LS.pct(d) + '</span>' : '') };
+  }), cstate.days, function (v) { cstate.days = +v; renderCalc(); });
+  $('calcSkip').innerHTML = skipOptions.replace('все 5 приёмов', 'выключен: все 5 приёмов');
+  $('calcSkip').addEventListener('change', function () { cstate.skip = +this.value; renderCalc(); });
+
+  function renderCalc() {
+    var flex = cstate.skip >= 0, pr = LS.price(cstate.line, cstate.days, flex);
+    var avg = 0; LS.MENU.forEach(function (d, i) { avg += LS.dayTotal(cstate.line, i, cstate.skip).k; });
+    avg = Math.round(avg / LS.MENU.length / 10) * 10;
+    var name = LS.LINES[cstate.line].name + ' ' + cstate.line;
+    $('calcSum').innerHTML =
+      '<div><dt>Программа</dt><dd>' + name + (flex ? ' + Life Flex' : '') + '</dd></div>' +
+      '<div><dt>В день</dt><dd class="num">' + (flex ? 4 : 5) + ' приёмов · ≈' + LS.fmt(avg) + ' ккал</dd></div>' +
+      '<div><dt>Цена дня</dt><dd class="num">' + LS.rub(pr.perDay) + '</dd></div>' +
+      (pr.disc ? '<div class="save"><dt>Скидка ' + cstate.days + ' дней</dt><dd class="num">−' + LS.rub(pr.save) + '</dd></div>' : '') +
+      '<div class="total"><dt>Итого за ' + cstate.days + ' дн.</dt><dd class="num">' + (pr.disc ? '<s>' + LS.rub(pr.full) + '</s>' : '') + LS.rub(pr.total) + '</dd></div>';
+    $('planField').value = name + (flex ? ', Life Flex: без ' + LS.MEALS[cstate.skip].name.toLowerCase() : '') + ', ' + cstate.days + ' дн., ' + LS.rub(pr.total);
+  }
+  renderCalc();
+
+  // «Выбрать» в карточке программы → калькулятор
+  document.querySelectorAll('[data-pick]').forEach(function (a) {
+    a.addEventListener('click', function () { cstate.line = a.dataset.pick; setCalcLine(cstate.line); renderCalc(); });
+  });
+
+  // тень шапки при скролле
+  var header = document.querySelector('.site-header');
+  var onScroll = function () { header.classList.toggle('scrolled', window.scrollY > 8); };
+  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  // форма (демо, без отправки)
+  var form = $('orderForm');
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var phone = form.phone;
+    if (phone.value.replace(/\D/g, '').length < 10) { phone.focus(); phone.setCustomValidity('Введите номер телефона'); phone.reportValidity(); return; }
+    phone.setCustomValidity('');
+    form.classList.add('sent');
+    form.querySelector('button[type=submit]').disabled = true;
+  });
+  form.phone.addEventListener('input', function () { this.setCustomValidity(''); });
+})();
