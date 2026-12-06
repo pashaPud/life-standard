@@ -705,3 +705,7 @@ html, body { overflow-x: clip; }
 .order-form { border-radius: 0 32px 32px 0; }
 @media (max-width: 860px) { .calc { border-radius: 32px 32px 0 0; } .order-form { border-radius: 0 0 32px 32px; } }
 .calc-row .dd { align-self: flex-start; }
+/* hero: чёрные контейнеры */
+.hero-media .main { aspect-ratio: 545 / 380; }
+.hero-media .main img { object-position: 50% 50%; }
+.hero-media .float { aspect-ratio: 480 / 380; width: 46%; bottom: -28px; }
