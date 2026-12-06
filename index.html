@@ -162,9 +162,9 @@
 
       <div class="menu-ctrl reveal">
         <div class="seg-pill" role="group" aria-label="Программа" id="menuLine"></div>
-        <label class="flex-select"><span>Life Flex:</span>
-          <select id="menuSkip" aria-label="Исключить приём пищи"></select>
-        </label>
+        <div class="flex-select"><span id="menuSkipLbl">Life Flex:</span>
+          <div class="dd" id="menuSkip"></div>
+        </div>
       </div>
       <div class="day-strip" role="tablist" aria-label="День меню" id="menuDays"></div>
 
@@ -224,8 +224,8 @@
           <h2 id="order-h">Начните новый стандарт</h2>
           <div class="calc-row"><span class="calc-label">Программа</span><div class="seg-pill" role="group" aria-label="Программа" id="calcLine"></div></div>
           <div class="calc-row"><span class="calc-label">Длительность</span><div class="seg-pill" role="group" aria-label="Длительность" id="calcDays"></div></div>
-          <div class="calc-row"><span class="calc-label">Life Flex</span>
-            <select id="calcSkip" class="calc-select" aria-label="Life Flex: исключить приём пищи"></select>
+          <div class="calc-row"><span class="calc-label" id="calcSkipLbl">Life Flex</span>
+            <div class="dd dd--wide" id="calcSkip"></div>
           </div>
           <dl class="calc-sum" id="calcSum"></dl>
         </div>

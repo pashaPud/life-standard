@@ -42,6 +42,12 @@ for r in sheet('Техкарты')[2:]:
         'a':a,'i':ing,'ph':photo(r['D']),'cold':1 if re.search(COLD,r['D'].lower()) else 0}
   days.setdefault(d,{}).setdefault(line,[None]*5)[m]=dish
 res=[days[d] for d in sorted(days)]
+# Итог дня = ровно калорийность линии (1400/1800/2200): разницу от округления
+# техкарт (±1–5 ккал) переносим в самое калорийное блюдо дня.
+for d in res:
+  for l,lst in d.items():
+    diff=int(l)-sum(x['k'] for x in lst)
+    max(lst,key=lambda x:x['k'])['k']+=diff
 for d in res:
   for l in d: assert all(d[l]), (l)
 with open(out,'w') as f:

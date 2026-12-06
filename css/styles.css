@@ -672,3 +672,36 @@ body, h1, h2, h3, .num, b { font-variant-numeric: lining-nums tabular-nums; }
 @media (max-width: 560px) { .menu-ctrl { flex-direction: column; align-items: stretch; } .menu-ctrl .seg-pill { justify-content: space-between; } .flex-select select { flex: 1 1 auto; } }
 html, body { overflow-x: clip; }
 .meal-kcal { white-space: nowrap; }
+
+/* свой выпадающий список (Life Flex) */
+.dd { position: relative; }
+.dd-btn { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 230px; min-height: 44px; padding: 0 14px 0 18px; border: 1px solid var(--line); border-radius: 999px; background: var(--cream); font: inherit; font-size: 15px; font-weight: 500; color: var(--ink); cursor: pointer; transition: border-color .25s, box-shadow .25s; }
+.dd-btn:hover { border-color: var(--gold-light); }
+.dd.open .dd-btn { border-color: var(--green-700); box-shadow: 0 0 0 4px rgba(78, 90, 43, .12); }
+.dd-chev { width: 16px; height: 16px; color: var(--green-700); transition: rotate .35s var(--ease-out); }
+.dd.open .dd-chev { rotate: 180deg; }
+.dd-list { position: absolute; z-index: 20; top: calc(100% + 8px); right: 0; min-width: 100%; width: max-content; max-width: min(320px, 92vw); margin: 0; padding: 6px; list-style: none; border-radius: 20px; border: 1px solid var(--line); background: var(--paper); box-shadow: 0 20px 50px rgba(42, 42, 35, .16); outline: none; opacity: 0; translate: 0 -6px; scale: .98; transform-origin: top right; visibility: hidden; transition: opacity .2s, translate .3s var(--ease-out), scale .3s var(--ease-out), visibility 0s .2s; }
+.dd.open .dd-list { opacity: 1; translate: 0 0; scale: 1; visibility: visible; transition-delay: 0s; }
+.dd-list li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 14px; border-radius: 14px; cursor: pointer; }
+.dd-list li span { display: flex; flex-direction: column; }
+.dd-list li b { font-weight: 600; font-size: 15px; }
+.dd-list li small { font-size: 12px; color: var(--muted); }
+.dd-list li.act { background: var(--green-50); }
+.dd-tick { width: 16px; height: 16px; color: var(--green-700); opacity: 0; }
+.dd-list li[aria-selected="true"] .dd-tick { opacity: 1; }
+.dd-list li[aria-selected="true"] b { color: var(--green-800); }
+.dd-list li:first-child { margin-bottom: 4px; }
+.dd-list li:first-child::after { content: ''; }
+.dd--wide .dd-btn { background: var(--paper); min-width: 280px; }
+.dd--wide .dd-list { left: 0; right: auto; transform-origin: top left; }
+@media (max-width: 560px) { .flex-select .dd { flex: 1 1 auto; } .dd-btn, .dd--wide .dd-btn { min-width: 0; width: 100%; } .dd-list { left: 0; right: 0; width: auto; max-width: none; } }
+/* полоса прокрутки дней — тонкая, в цвет бренда */
+.day-strip { scrollbar-width: thin; scrollbar-color: var(--gold-light) transparent; }
+.day-strip::-webkit-scrollbar { height: 6px; }
+.day-strip::-webkit-scrollbar-thumb { background: var(--gold-light); border-radius: 3px; }
+.menu-ctrl { position: relative; z-index: 5; }
+.order-card { overflow: visible; }
+.calc { border-radius: 32px 0 0 32px; position: relative; z-index: 2; }
+.order-form { border-radius: 0 32px 32px 0; }
+@media (max-width: 860px) { .calc { border-radius: 32px 32px 0 0; } .order-form { border-radius: 0 0 32px 32px; } }
+.calc-row .dd { align-self: flex-start; }

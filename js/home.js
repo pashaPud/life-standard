@@ -32,7 +32,49 @@
     return function (v) { box.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.v === String(v)); }); };
   }
   var lineItems = LS.LINE_KEYS.map(function (l) { return { v: l, html: LS.LINES[l].name + ' <span class="num">' + l + '</span>' }; });
-  var skipOptions = '<option value="-1">все 5 приёмов</option>' + LS.MEALS.map(function (m, i) { return '<option value="' + i + '">без: ' + m.name.toLowerCase() + '</option>'; }).join('');
+  var skipItems = [{ v: -1, label: 'Все 5 приёмов', hint: 'полный рацион' }].concat(LS.MEALS.map(function (m, i) {
+    return { v: i, label: 'Без: ' + m.name.toLowerCase(), hint: '4 приёма в день' };
+  }));
+
+  // свой выпадающий список (вместо системного <select>): кнопка + listbox, клавиатура, закрытие по клику вне
+  var ddUid = 0;
+  function dropdown(box, items, value, labelId, onPick) {
+    var id = 'dd' + (++ddUid), cur = value, act = 0;
+    box.innerHTML = '<button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="' + labelId + ' ' + id + '-v" aria-controls="' + id + '-l">' +
+      '<span id="' + id + '-v"></span>' + ico('chevron-down', 'dd-chev', 2) + '</button>' +
+      '<ul class="dd-list" role="listbox" id="' + id + '-l" tabindex="-1" aria-labelledby="' + labelId + '">' + items.map(function (it, i) {
+        return '<li role="option" id="' + id + '-' + i + '" data-i="' + i + '"><span><b>' + it.label + '</b><small>' + it.hint + '</small></span>' + ico('check', 'dd-tick', 2.4) + '</li>';
+      }).join('') + '</ul>';
+    var btn = box.querySelector('.dd-btn'), list = box.querySelector('.dd-list'), opts = [].slice.call(list.children);
+    function idx(v) { for (var i = 0; i < items.length; i++) if (items[i].v === v) return i; return 0; }
+    function paint() {
+      box.querySelector('#' + id + '-v').textContent = items[idx(cur)].label;
+      opts.forEach(function (o, i) { o.setAttribute('aria-selected', i === idx(cur)); o.classList.toggle('act', i === act); });
+      list.setAttribute('aria-activedescendant', id + '-' + act);
+    }
+    function open(o) {
+      box.classList.toggle('open', o); btn.setAttribute('aria-expanded', o);
+      if (o) { act = idx(cur); paint(); list.focus(); } 
+    }
+    function choose(i) { cur = items[i].v; open(false); paint(); btn.focus(); onPick(cur); }
+    btn.addEventListener('click', function () { open(!box.classList.contains('open')); });
+    btn.addEventListener('keydown', function (e) { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); open(true); } });
+    list.addEventListener('click', function (e) { var li = e.target.closest('li'); if (li) choose(+li.dataset.i); });
+    list.addEventListener('mousemove', function (e) { var li = e.target.closest('li'); if (li && +li.dataset.i !== act) { act = +li.dataset.i; paint(); } });
+    list.addEventListener('keydown', function (e) {
+      var n = items.length;
+      if (e.key === 'ArrowDown') act = (act + 1) % n;
+      else if (e.key === 'ArrowUp') act = (act + n - 1) % n;
+      else if (e.key === 'Home') act = 0;
+      else if (e.key === 'End') act = n - 1;
+      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(act); return; }
+      else if (e.key === 'Escape' || e.key === 'Tab') { open(false); if (e.key === 'Escape') btn.focus(); return; }
+      else return;
+      e.preventDefault(); paint();
+    });
+    document.addEventListener('pointerdown', function (e) { if (!box.contains(e.target)) open(false); });
+    paint();
+  }
 
   // ===== Меню =====
   var mstate = { line: '1800', day: 0, skip: -1 };
@@ -54,8 +96,7 @@
     renderMenu(true);
   });
   seg($('menuLine'), lineItems, mstate.line, function (v) { mstate.line = v; renderMenu(); });
-  $('menuSkip').innerHTML = skipOptions;
-  $('menuSkip').addEventListener('change', function () { mstate.skip = +this.value; renderMenu(); });
+  dropdown($('menuSkip'), skipItems, -1, 'menuSkipLbl', function (v) { mstate.skip = v; renderMenu(); });
 
   function renderMenu(anim) {
     var l = mstate.line, d = mstate.day, skip = mstate.skip;
@@ -83,8 +124,7 @@
     var d = LS.PRICING.discount[n];
     return { v: n, html: n + ' дн.' + (d ? ' <span class="off">−' + LS.pct(d) + '</span>' : '') };
   }), cstate.days, function (v) { cstate.days = +v; renderCalc(); });
-  $('calcSkip').innerHTML = skipOptions.replace('все 5 приёмов', 'выключен: все 5 приёмов');
-  $('calcSkip').addEventListener('change', function () { cstate.skip = +this.value; renderCalc(); });
+  dropdown($('calcSkip'), skipItems, -1, 'calcSkipLbl', function (v) { cstate.skip = v; renderCalc(); });
 
   function renderCalc() {
     var flex = cstate.skip >= 0, pr = LS.price(cstate.line, cstate.days, flex);
