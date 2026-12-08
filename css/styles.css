@@ -330,6 +330,7 @@ h1, h2, h3 { font-family: var(--font-head); margin: 0; letter-spacing: -.01em; }
 .foot-brand span { font-size: 11px; letter-spacing: .2em; color: var(--gold-light); }
 .site-footer h4 { margin: 0 0 12px; color: #fff; font-size: 14px; }
 .site-footer a { color: rgba(255, 255, 255, .7); text-decoration: none; display: block; padding: 3px 0; }
+.site-footer .foot-addr { display: block; padding: 3px 0; }
 .site-footer a:hover { color: var(--gold-light); }
 .copy { grid-column: 1 / -1; padding-top: 24px; border-top: 1px solid rgba(255, 255, 255, .12); font-size: 13px; }
 @media (max-width: 700px) { .site-footer .wrap { grid-template-columns: 1fr; } }
