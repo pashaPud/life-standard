@@ -117,7 +117,8 @@
   }
   renderMenu();
 
-  // ===== Калькулятор подписки =====
+  // ===== Калькулятор подписки и форма (пропускаются, пока блок заказа закомментирован в index.html) =====
+  if ($('calc')) {
   var cstate = { line: '1800', days: LS.PRICING.durations[0], skip: -1 };
   var setCalcLine = seg($('calcLine'), lineItems, cstate.line, function (v) { cstate.line = v; renderCalc(); });
   seg($('calcDays'), LS.PRICING.durations.map(function (n) {
@@ -145,6 +146,7 @@
   document.querySelectorAll('[data-pick]').forEach(function (a) {
     a.addEventListener('click', function () { cstate.line = a.dataset.pick; setCalcLine(cstate.line); renderCalc(); });
   });
+  }
 
   // тень шапки при скролле
   var header = document.querySelector('.site-header');
@@ -153,6 +155,7 @@
 
   // форма (демо, без отправки)
   var form = $('orderForm');
+  if (form) {
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var phone = form.phone;
@@ -162,4 +165,5 @@
     form.querySelector('button[type=submit]').disabled = true;
   });
   form.phone.addEventListener('input', function () { this.setCustomValidity(''); });
+  }
 })();
