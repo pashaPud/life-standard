@@ -9,7 +9,7 @@
   var line = LS.line(q.get('line'));
   var start = clamp(parseInt(q.get('day'), 10) - 1, total);
   var n = Math.min(Math.max(parseInt(q.get('n'), 10) || 2, 1), 6);
-  var skip = parseInt(q.get('skip'), 10); if (!(skip >= 0 && skip < LS.MEALS.length)) skip = -1;
+  var skip = -1; // Life Flex сейчас не предлагается: исключать приём нельзя
   var days = []; for (var k = 0; k < n; k++) days.push((start + k) % total);
   var cur = 0;
   var open = { 0: true, 1: true };

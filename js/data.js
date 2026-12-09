@@ -20,10 +20,10 @@ window.LS = (function () {
   ];
 
   var PRICING = {
-    perDay: { 1400: 1890, 1800: 2190, 2200: 2490 }, // ₽ за день
+    perDay: { 1400: 1800, 1800: 2000, 2200: 2200 }, // ₽ за день
     durations: [2, 4, 6],                           // дней в подписке (рацион привозим на 2 дня)
-    discount: { 6: 0.05 },                          // скидка за длительность: 6 дней → −5 %
-    flexOff: 0.15                                   // Life Flex (минус 1 приём пищи) → −15 % к дню
+    discount: {},                                   // скидок нет
+    flexOff: 0                                      // Life Flex сейчас не предлагается
   };
 
   function line(l) { return LINE_KEYS.indexOf(String(l)) >= 0 ? String(l) : '1800'; }
@@ -64,7 +64,7 @@ window.LS = (function () {
   function esc(s) { return String(s).replace(/[&<>"]/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]; }); }
 
   return {
-    MENU: MENU, LINES: LINES, LINE_KEYS: LINE_KEYS, MEALS: MEALS, PRICING: PRICING,
+    MENU: MENU, MENU_DAYS: 6, LINES: LINES, LINE_KEYS: LINE_KEYS, MEALS: MEALS, PRICING: PRICING,
     line: line, dish: dish, dayTotal: dayTotal, avgMacros: avgMacros, price: price,
     photo: photo, cap: cap, fmt: fmt, rub: rub, pct: pct, esc: esc
   };

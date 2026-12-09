@@ -15,9 +15,6 @@
     var m = LS.avgMacros(el.dataset.macros);
     el.textContent = 'Б ' + m.p + ' · Ж ' + m.f + ' · У ' + m.c + ' г в день';
   });
-  $('flexOff').textContent = '−' + LS.pct(LS.PRICING.flexOff);
-  var longest = LS.PRICING.durations[LS.PRICING.durations.length - 1];
-  $('longOff').textContent = '−' + LS.pct(LS.PRICING.discount[longest] || 0);
 
   // общий сегмент-переключатель
   function seg(box, items, value, onPick) {
@@ -86,7 +83,7 @@
       : '<div class="photo photo--empty"><img src="assets/logo/ls-mark-alpha.png" alt=""><span>' + mealName + '</span></div>';
   }
 
-  $('menuDays').innerHTML = LS.MENU.map(function (d, i) {
+  $('menuDays').innerHTML = LS.MENU.slice(0, LS.MENU_DAYS).map(function (d, i) {
     return '<button type="button" role="tab" class="day-chip" data-d="' + i + '" aria-selected="' + (i === 0) + '"><small>день</small><b class="num">' + (i + 1) + '</b></button>';
   }).join('');
   $('menuDays').addEventListener('click', function (e) {
@@ -96,7 +93,6 @@
     renderMenu(true);
   });
   seg($('menuLine'), lineItems, mstate.line, function (v) { mstate.line = v; renderMenu(); });
-  dropdown($('menuSkip'), skipItems, -1, 'menuSkipLbl', function (v) { mstate.skip = v; renderMenu(); });
 
   function renderMenu(anim) {
     var l = mstate.line, d = mstate.day, skip = mstate.skip;
@@ -125,7 +121,7 @@
     var d = LS.PRICING.discount[n];
     return { v: n, html: n + ' дн.' + (d ? ' <span class="off">−' + LS.pct(d) + '</span>' : '') };
   }), cstate.days, function (v) { cstate.days = +v; renderCalc(); });
-  dropdown($('calcSkip'), skipItems, -1, 'calcSkipLbl', function (v) { cstate.skip = v; renderCalc(); });
+  if ($('calcSkip')) dropdown($('calcSkip'), skipItems, -1, 'calcSkipLbl', function (v) { cstate.skip = v; renderCalc(); });
 
   function renderCalc() {
     var flex = cstate.skip >= 0, pr = LS.price(cstate.line, cstate.days, flex);

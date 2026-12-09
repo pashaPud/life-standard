@@ -6,7 +6,7 @@
   var line = LS.line(q.get('line'));
   var di = clamp(parseInt(q.get('day'), 10) - 1, total);
   var mi = clamp(parseInt(q.get('meal'), 10), LS.MEALS.length);
-  var from = q.get('from'), n = q.get('n'), skip = q.get('skip');
+  var from = q.get('from'), n = q.get('n'), skip = null; // Life Flex отключён
   var x = LS.dish(line, di, mi), meal = LS.MEALS[mi];
   var per100 = false;
 
